@@ -1,0 +1,676 @@
+- Stock Investment Research Framework
+    - Created: 2025-12-15
+    - Purpose: Systematic approach to analyzing companies before investing
+    - Goal: Automate data collection, structure manual analysis
+
+- Phase 1: Automated Data Collection via APIs
+    - Stock Price Data
+        - [] Set up Alpha Vantage API (free tier: 25 calls/day)
+            - API key: needed
+            - Data points:
+                - Historical prices (5+ years)
+                - Daily OHLC (Open, High, Low, Close)
+                - Volume data
+                - Technical indicators (50-day MA, 200-day MA, RSI)
+        - [] Alternative: yfinance library (no API key needed)
+            - pip install yfinance
+            - Unlimited unofficial access
+            - Good for prototyping
+        - Data storage:
+            - Format: CSV or SQLite database
+            - Update frequency: Daily (after market close)
+            - Retention: Keep 10 years minimum
+    
+    - Financial Statements (SEC EDGAR)
+        - [] Set up SEC EDGAR data pipeline
+            - No API key required
+            - Direct access: https://data.sec.gov/
+            - User-Agent header required: include email
+        - [] Install sec-edgar-downloader
+            - pip install sec-edgar-downloader
+            - Download 10-K annual reports (last 5 years)
+            - Download 10-Q quarterly reports (last 8 quarters)
+        - [] Parse XBRL financial data
+            - Income statement
+                - Revenue trends
+                - Gross profit margin
+                - Operating margin
+                - Net profit margin
+                - EPS (earnings per share)
+            - Balance sheet
+                - Total assets
+                - Total liabilities
+                - Shareholders equity
+                - Current ratio
+                - Debt-to-equity ratio
+            - Cash flow statement
+                - Operating cash flow
+                - Free cash flow
+                - Capital expenditures
+                - Cash burn rate
+        - Data storage:
+            - Format: JSON (from XBRL)
+            - Structure: One file per filing
+            - Naming: {TICKER}_{FORM_TYPE}_{DATE}.json
+
+    - Financial Metrics (Auto-calculated)
+        - [] Pull via yfinance.info
+            - Valuation ratios:
+                - P/E ratio (price-to-earnings)
+                - P/B ratio (price-to-book)
+                - PEG ratio (P/E to growth)
+                - EV/EBITDA
+            - Profitability metrics:
+                - ROE (return on equity)
+                - ROA (return on assets)
+                - Profit margins (gross, operating, net)
+            - Financial health:
+                - Debt-to-equity
+                - Current ratio
+                - Quick ratio
+                - Interest coverage
+            - Shareholder returns:
+                - Dividend yield
+                - Payout ratio
+                - Dividend history (5+ years)
+        - Update frequency: Weekly
+        - Alert thresholds:
+            - P/E ratio > 30 (potentially overvalued)
+            - Debt-to-equity > 2.0 (high leverage risk)
+            - Negative free cash flow (cash burn concern)
+
+    - Analyst Ratings & Price Targets
+        - [] Collect via yfinance
+            - Consensus rating (Strong Buy to Strong Sell)
+            - Number of analysts covering
+            - Price target range (high, average, low)
+            - Recent upgrades/downgrades
+        - [] Track changes over time
+            - Store monthly snapshots
+            - Flag major rating changes
+        - Limitations to note:
+            - Analysts can be wrong
+            - Often biased toward positive ratings
+            - Use as one data point, not sole decision
+
+    - Insider Trading Activity
+        - [] Scrape SEC Form 4 filings
+            - Director and officer transactions
+            - 10%+ shareholder transactions
+        - [] Track insider patterns
+            - Heavy insider buying (bullish signal)
+            - Heavy insider selling (bearish signal)
+            - Cluster analysis (multiple insiders at once)
+        - Red flags:
+            - CEO/CFO selling large positions
+            - Multiple executives selling simultaneously
+            - Sales shortly before bad news
+
+    - Institutional Holdings
+        - [] Parse SEC 13F filings
+            - Which funds own the stock
+            - Top 10 institutional holders
+            - Recent changes (buying or selling)
+            - Ownership concentration
+        - Smart money indicators:
+            - Warren Buffett (Berkshire Hathaway)
+            - Ray Dalio (Bridgewater)
+            - Cathie Wood (ARK Invest)
+        - Signals:
+            - Institutional accumulation (bullish)
+            - Institutional distribution (bearish)
+
+- Phase 2: Semi-Automated Data Collection (Scrapers)
+    - Earnings Call Transcripts
+        - [] Set up Seeking Alpha scraper
+            - GitHub: carstonhernke/scrape-earnings-transcripts
+            - Rate limiting: Be respectful (1 request per 5 seconds)
+            - Authentication: May need free account
+        - [] Alternative: EarningsCall API (paid)
+            - ~$50-100/month
+            - More reliable than scraping
+            - Includes audio files
+        - Data to extract:
+            - Management prepared remarks
+            - Q&A session
+            - Speaker identification
+            - Sentiment indicators (confident, cautious, defensive)
+        - Analysis approach:
+            - Keyword frequency analysis
+            - Sentiment scoring (positive/negative language)
+            - Comparison to prior quarter tone
+            - Red flag words: "challenging," "headwinds," "uncertain"
+            - Positive words: "strong," "growing," "confident," "momentum"
+
+    - News & Press Releases
+        - [] NewsAPI integration
+            - Free tier: 100 requests/day
+            - Search company ticker + name
+            - Date range: Last 90 days
+        - [] Company IR website scraper
+            - Official press releases
+            - Investor presentations
+            - Product announcements
+        - Event monitoring:
+            - Product recalls
+            - Regulatory issues
+            - Major contract wins/losses
+            - Leadership changes
+            - Mergers & acquisitions
+
+    - Competitor Analysis
+        - [] Identify direct competitors
+            - Same industry classification (SIC code)
+            - Same customer base
+            - Similar products/services
+        - [] Comparative metrics dashboard
+            - Revenue growth rate
+            - Profit margins
+            - Market share trends
+            - Valuation multiples
+        - [] Market positioning analysis
+            - Who's gaining share?
+            - Who's losing share?
+            - Why is market share shifting?
+
+- Phase 3: Manual Analysis & Judgment
+    - Business Model Understanding
+        - [] How does the company make money?
+            - Revenue streams breakdown
+            - Recurring vs. one-time revenue
+            - Margin profile by business line
+        - [] What are the unit economics?
+            - Cost to acquire customer (CAC)
+            - Customer lifetime value (LTV)
+            - LTV/CAC ratio (should be > 3)
+        - [] Is the business model sustainable?
+            - Defensibility (moats)
+            - Scalability potential
+            - Capital intensity
+        - Questions to answer:
+            - Would this business work in 10 years?
+            - What could disrupt this model?
+            - Are margins stable or improving?
+
+    - Competitive Advantage Analysis (Moat)
+        - [] Identify moat type
+            - Network effects (e.g., Facebook, Visa)
+            - Switching costs (e.g., enterprise software)
+            - Cost advantages (e.g., Walmart scale)
+            - Brand power (e.g., Coca-Cola, Nike)
+            - Regulatory/patents (e.g., pharma)
+            - Scale economies (e.g., Amazon)
+        - [] Assess moat durability
+            - How hard is it for competitors to replicate?
+            - Has the moat gotten wider or narrower?
+            - Is the moat under threat?
+        - [] Competitive positioning
+            - Market share rank (#1, #2, #3?)
+            - Pricing power (can they raise prices?)
+            - Customer retention rates
+        - Red flags:
+            - Commoditized product (no differentiation)
+            - Easy entry for new competitors
+            - Declining pricing power
+            - Technology disruption risk
+
+    - Industry Dynamics Assessment
+        - [] Industry growth rate
+            - Growing (>5% annually)
+            - Mature (0-5% annually)
+            - Declining (<0% annually)
+        - [] Industry structure analysis (Porter's 5 Forces)
+            - Threat of new entrants
+            - Bargaining power of suppliers
+            - Bargaining power of buyers
+            - Threat of substitutes
+            - Competitive rivalry intensity
+        - [] Secular trends
+            - Tailwinds (favorable trends)
+            - Headwinds (unfavorable trends)
+            - Cyclicality vs. secular growth
+        - [] Total Addressable Market (TAM)
+            - How big is the opportunity?
+            - Market penetration rate
+            - Runway for growth
+        - [] Regulatory environment
+            - Favorable or restrictive?
+            - Upcoming regulatory changes
+            - Compliance costs
+
+    - Management Quality Evaluation
+        - [] Track record
+            - Years of CEO tenure
+            - Prior companies/roles
+            - Execution on past promises
+            - Strategic decisions (good or bad)
+        - [] Capital allocation skill
+            - M&A track record (value-creating or destroying?)
+            - Share buyback timing (smart or wasteful?)
+            - Dividend policy (sustainable or stretched?)
+            - R&D investment (appropriate or excessive?)
+        - [] Insider ownership
+            - Do executives own meaningful stock?
+            - Skin in the game (good alignment)
+            - Compensation structure
+                - Base salary
+                - Stock options
+                - Performance-based incentives
+        - [] Communication style
+            - Transparent or evasive?
+            - Realistic guidance or overpromising?
+            - Handling of bad news (honest or spin?)
+        - [] Corporate governance
+            - Independent board members
+            - Board diversity
+            - Shareholder-friendly policies
+        - Red flags:
+            - Frequent CEO turnover
+            - Excessive executive compensation
+            - Insider selling at suspicious times
+            - History of misleading shareholders
+            - Accounting irregularities
+
+    - Financial Statement Quality Assessment
+        - [] Revenue quality check
+            - Organic growth vs. acquisition-driven
+            - One-time items inflating results?
+            - Revenue recognition policies (aggressive or conservative?)
+            - Are sales growing faster than accounts receivable?
+        - [] Earnings quality check
+            - Cash flow vs. reported earnings (should align)
+            - GAAP vs. non-GAAP adjustments (what's excluded?)
+            - Accruals analysis (high accruals = red flag)
+            - Are earnings real or accounting magic?
+        - [] Balance sheet scrutiny
+            - Off-balance sheet liabilities?
+            - Pension obligations
+            - Lease commitments
+            - Goodwill and intangibles (from acquisitions)
+                - Large goodwill = high risk of future impairment
+        - [] Cash flow analysis
+            - Operating cash flow trending
+            - Free cash flow conversion (OCF - Capex)
+            - Working capital management
+            - Cash vs. debt levels
+        - Red flags:
+            - Declining cash flow despite rising earnings
+            - Frequent accounting restatements
+            - Complex financial structures
+            - Aggressive revenue recognition
+            - Rising Days Sales Outstanding (DSO)
+
+    - Risk Assessment
+        - [] Company-specific risks
+            - Customer concentration (>10% from one customer)
+            - Supplier dependence (sole-source suppliers)
+            - Product concentration (one product = all revenue)
+            - Key person risk (founder-dependent)
+            - Execution risk (new CEO, turnaround)
+        - [] External risks
+            - Regulatory changes (new laws, restrictions)
+            - Technology disruption (being Kodak'd)
+            - Economic sensitivity (recession-proof or vulnerable?)
+            - Geopolitical exposure (tariffs, trade wars)
+            - Currency risk (international revenues)
+            - Commodity price risk (input costs)
+        - [] Legal & compliance risks
+            - Ongoing litigation
+            - Regulatory investigations
+            - Patent disputes
+            - Antitrust concerns
+        - [] ESG risks (Environmental, Social, Governance)
+            - Environmental liabilities
+            - Labor relations
+            - Reputation risks
+            - Climate change impacts
+        - Scenario planning:
+            - Best case (what if everything goes right?)
+            - Base case (most likely scenario)
+            - Worst case (what if things go wrong?)
+            - Probability-weight each scenario
+
+    - Valuation Analysis
+        - [] Relative valuation (vs. peers)
+            - P/E ratio comparison
+            - P/B ratio comparison
+            - EV/EBITDA comparison
+            - Is it trading at a discount or premium? Why?
+        - [] Absolute valuation (intrinsic value)
+            - Discounted Cash Flow (DCF) model
+                - Project free cash flows (5-10 years)
+                - Estimate terminal value
+                - Discount to present value (use WACC)
+            - Asset-based valuation
+                - Tangible book value
+                - Liquidation value (for distressed)
+        - [] Historical valuation context
+            - Current P/E vs. 5-year average
+            - Current P/E vs. 10-year average
+            - Trading at multi-year highs or lows?
+        - [] Margin of safety
+            - How much discount to intrinsic value?
+            - Require 20-30% margin of safety minimum
+            - More discount needed for riskier companies
+        - Questions to answer:
+            - What is the stock actually worth?
+            - What am I paying vs. what am I getting?
+            - What needs to happen for this to be a good investment?
+
+- Phase 4: Investment Decision Framework
+    - Decision Checklist
+        - [] Is this a good business?
+            - Strong competitive advantages
+            - Durable economic moat
+            - Favorable industry dynamics
+            - High returns on invested capital
+        - [] Is management trustworthy and competent?
+            - Track record of value creation
+            - Rational capital allocation
+            - Aligned with shareholders
+        - [] Is the price attractive?
+            - Trading below intrinsic value
+            - Adequate margin of safety
+            - Better value than alternatives
+        - [] What could go wrong?
+            - Risks identified and acceptable
+            - Downside scenario manageable
+            - Asymmetric risk/reward (more upside than downside)
+        - [] Why now?
+            - Catalyst for the stock to work
+            - Time horizon for thesis to play out
+            - Opportunity cost vs. other investments
+
+    - Position Sizing Strategy
+        - [] Portfolio allocation rules
+            - Single position: 5-15% of portfolio max
+            - Sector concentration: <30% in any sector
+            - Country concentration: Consider geographic diversification
+        - [] Risk-based sizing
+            - Higher conviction = larger position
+            - Lower conviction = smaller position
+            - More risk = smaller position
+            - Less risk = can be larger position
+        - [] Diversification targets
+            - 10-20 positions (sweet spot)
+            - <10 positions = too concentrated
+            - >30 positions = too diversified (closet index fund)
+
+    - Entry Strategy
+        - [] Timing approach
+            - Dollar-cost averaging (spread buys over time)
+            - Lump sum (if strong conviction + good price)
+            - Scaling in (buy 1/3, then 1/3, then 1/3)
+        - [] Price levels
+            - Target entry price
+            - "Good" price range
+            - Maximum price willing to pay
+            - Stop loss level (if using)
+
+    - Exit Strategy
+        - [] Sell discipline
+            - Thesis broken (fundamentals deteriorated)
+            - Valuation no longer attractive (full valuation reached)
+            - Better opportunity elsewhere (opportunity cost)
+            - Position size exceeded limits (rebalance)
+        - [] Price targets
+            - Conservative target (base case)
+            - Optimistic target (bull case)
+            - Time horizon (1 year? 3 years? 5+ years?)
+        - [] Red flags that trigger review
+            - Unexpected guidance cut
+            - Major customer loss
+            - Accounting irregularities
+            - Management change
+            - Regulatory investigation
+
+- Phase 5: Ongoing Monitoring
+    - Quarterly Review Checklist
+        - [] Earnings results vs. expectations
+            - Revenue growth
+            - Margin trends
+            - EPS beat/miss
+            - Guidance update
+        - [] Key operational metrics
+            - Customer growth
+            - Unit volumes
+            - Pricing trends
+            - Market share
+        - [] Management commentary
+            - Tone and confidence level
+            - Business outlook
+            - Strategy updates
+            - Competitive landscape
+        - [] Update investment thesis
+            - Is the thesis still intact?
+            - What changed?
+            - Action required (buy more, hold, sell)?
+
+    - News Monitoring
+        - [] Set up Google Alerts
+            - Company name
+            - CEO name
+            - Product names
+        - [] Monitor SEC filings
+            - 8-K (material events)
+            - Insider transactions (Form 4)
+            - Proxy statements (DEF 14A)
+        - [] Track sentiment
+            - Social media mentions
+            - Analyst reports
+            - Industry news
+
+    - Portfolio Rebalancing
+        - [] Review allocation quarterly
+            - Position sizes relative to original targets
+            - Trim winners (if oversized)
+            - Add to losers (if thesis intact)
+        - [] Tax considerations
+            - Capital gains implications
+            - Tax-loss harvesting opportunities
+            - Holding period (short-term vs. long-term)
+
+- Data Pipeline Implementation Plan
+    - Tech Stack
+        - Python 3.9+
+        - Libraries:
+            - yfinance (stock data)
+            - sec-edgar-downloader (SEC filings)
+            - pandas (data manipulation)
+            - sqlite3 (local database)
+            - requests (API calls)
+            - beautifulsoup4 (web scraping)
+        - Storage:
+            - SQLite database (primary)
+            - CSV backups (for portability)
+            - JSON (for XBRL data)
+    
+    - Database Schema
+        - [] stocks table
+            - ticker (primary key)
+            - company_name
+            - sector
+            - industry
+            - market_cap
+            - last_updated
+        - [] prices table
+            - ticker (foreign key)
+            - date
+            - open, high, low, close
+            - volume
+            - adj_close
+        - [] financials table
+            - ticker (foreign key)
+            - filing_date
+            - period_end_date
+            - form_type (10-K, 10-Q)
+            - revenue
+            - net_income
+            - assets
+            - liabilities
+            - cash_flow
+        - [] metrics table
+            - ticker (foreign key)
+            - date
+            - pe_ratio
+            - pb_ratio
+            - debt_to_equity
+            - roe
+            - dividend_yield
+        - [] analyst_ratings table
+            - ticker (foreign key)
+            - date
+            - rating
+            - price_target
+            - firm
+    
+    - [] Automation Scripts
+        - daily_price_update.py
+            - Run: Daily after market close
+            - Fetch price data for watchlist
+            - Update prices table
+        - weekly_metrics_update.py
+            - Run: Weekly (Sunday)
+            - Update financial metrics
+            - Calculate ratios
+        - quarterly_filings_check.py
+            - Run: Daily
+            - Check for new 10-Q/10-K filings
+            - Download and parse new filings
+        - earnings_alert.py
+            - Run: Daily
+            - Check for upcoming earnings dates
+            - Send notification 1 week before
+    
+    - [] Dashboard/Visualization
+        - Jupyter notebook for analysis
+        - Plotly for interactive charts
+        - Basic web dashboard (Flask + Bootstrap)
+        - Key views:
+            - Watchlist summary
+            - Price charts with technical indicators
+            - Financial metrics comparison
+            - Valuation multiples over time
+
+- Example: Stellantis Analysis Template
+    - Basic Info
+        - Ticker: STLA
+        - Current Price: $11.91
+        - Market Cap: $34.5B
+        - Industry: Automotive manufacturing
+        - What they make: Vehicles (Jeep, Ram, Chrysler, Dodge, Fiat, Peugeot, Alfa Romeo)
+    
+    - Investment Thesis Hypothesis
+        - Why it might be interesting:
+            - Down 52% from March 2024 highs (~$25)
+            - Trading at rock-bottom valuation
+            - 12% dividend yield (though variable)
+            - New CEO (June 2025) leading turnaround
+            - Investing $5B in US manufacturing
+        - What needs to happen:
+            - Successfully execute turnaround strategy
+            - Regain lost market share (lost 5% in US and Europe)
+            - Fix inventory issues and product delays
+            - Navigate tariff risks
+    
+    - [] Automated Data Collection
+        - Pull 5 years of price history
+        - Get last 5 years of 10-K filings
+        - Extract financial metrics
+        - Collect analyst ratings
+        - Track insider transactions
+    
+    - [] Manual Analysis Required
+        - Why did they lose 5% market share?
+        - What's different with the new CEO?
+        - How realistic is the $5B US investment?
+        - What happens if Trump tariffs hit (40% of US sales made in Canada/Mexico)?
+        - Is the turnaround feasible or is this a value trap?
+        - Management quality assessment
+        - Competitive analysis vs. Ford, GM, Tesla
+        - Industry trends (EVs, tariffs, consumer demand)
+    
+    - [] Risk Factors to Investigate
+        - Tariff exposure (40% vulnerability)
+        - Market share losses (execution risk)
+        - Dividend sustainability (12% yield seems high)
+        - EV transition challenges
+        - Competitive pressure from Chinese manufacturers
+    
+    - [] Valuation Work
+        - Current P/E ratio
+        - P/B ratio vs. peers
+        - Historical valuation ranges
+        - DCF model (if turnaround succeeds)
+        - Liquidation value (worst case)
+        - What's it worth in 3 scenarios?
+
+- Notes & Learnings
+    - Process Improvements
+        - Start here to capture lessons learned
+        - What worked well?
+        - What didn't work?
+        - What would you do differently next time?
+    
+    - Common Mistakes to Avoid
+        - Falling in love with a stock
+        - Ignoring red flags
+        - Overpaying (even for great companies)
+        - Lack of diversification
+        - Not having a sell discipline
+        - Following the crowd
+        - Letting emotions drive decisions
+        - Confirmation bias (only seeking supporting evidence)
+    
+    - Investment Principles
+        - Margin of safety is critical
+        - Quality matters more than price alone
+        - Understand what you own
+        - Think like a business owner, not a trader
+        - Long-term orientation (3-5+ years)
+        - Admit mistakes quickly
+        - Let winners run, cut losers short (if thesis broken)
+        - Position sizing is risk management
+
+- Resources & References
+    - APIs & Tools
+        - Alpha Vantage: https://www.alphavantage.co/
+        - yfinance: https://pypi.org/project/yfinance/
+        - SEC EDGAR: https://www.sec.gov/edgar
+        - sec-edgar-downloader: https://pypi.org/project/sec-edgar-downloader/
+        - GitHub scrapers: https://github.com/topics/earnings-calls
+    
+    - Learning Resources
+        - Books:
+            - The Intelligent Investor (Benjamin Graham)
+            - Security Analysis (Graham & Dodd)
+            - One Up On Wall Street (Peter Lynch)
+            - Common Stocks and Uncommon Profits (Philip Fisher)
+        - SEC Filing Guide:
+            - 10-K: Annual report
+            - 10-Q: Quarterly report
+            - 8-K: Material events
+            - DEF 14A: Proxy statement
+            - Form 4: Insider transactions
+        - Financial Ratios Cheat Sheet:
+            - P/E: Price / Earnings per share
+            - P/B: Price / Book value per share
+            - ROE: Net Income / Shareholders Equity
+            - Current Ratio: Current Assets / Current Liabilities
+            - Debt/Equity: Total Debt / Total Equity
+    
+    - Data Sources Documentation
+        - SEC EDGAR API: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+        - Alpha Vantage Docs: https://www.alphavantage.co/documentation/
+        - yfinance GitHub: https://github.com/ranaroussi/yfinance
+
+- Next Actions
+    - [] Set up development environment
+        - Install Python packages
+        - Create project folder structure
+        - Initialize git repository
+    - [] Choose first stock to analyze (Stellantis?)
+    - [] Build data collection script for one company
+    - [] Test end-to-end pipeline
+    - [] Document what works and what doesn't
+    - [] Iterate and improve
